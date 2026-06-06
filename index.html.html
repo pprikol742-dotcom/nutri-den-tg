@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"/>
+<title>НутриДень</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --tg-radius:14px;
+  --g50:#EAF3DE;--g100:#C0DD97;--g400:#5A9A1A;--g600:#3B6D11;--g800:#274A0A;
+  --t400:#1D9E75;--t600:#0F6E56;
+  --a50:#FFF3E0;--a400:#F5A623;--a600:#E8670A;
+  --b50:#E3F0FF;--b400:#2E86DE;--b600:#1A5FA8;
+  --r50:#FFEBEB;--r400:#E74C3C;--r600:#A93226;
+  --pur50:#F0EBFF;--pur400:#8B5CF6;--pur600:#5B21B6;
+  --chol:#C0392B;--vit:#1A6B3A;
+  --nav:58px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+/* Telegram theme integration */
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--tg-theme-bg-color,#F0F5EB);
+  color:var(--tg-theme-text-color,#1a2e0a);
+  min-height:100vh;
+  overflow-x:hidden;
+  padding-bottom:calc(var(--nav) + var(--safe-b));
+}
+/* ── VARIABLES override for TG dark ── */
+.tg-dark{
+  --g50:#1E3010;--g100:#2D4A18;--g400:#7BBF3A;--g600:#A3D45A;
+  --card:#1E2820;--border:#2D3D20;--muted:#7A9A5A;--subtle:#4A6A2A;
+}
+
+/* ── LAYOUT ── */
+#app-bar{
+  position:sticky;top:0;z-index:50;
+  background:var(--tg-theme-bg-color,#F0F5EB);
+  border-bottom:1px solid var(--tg-theme-hint-color,#dde8cc)22;
+  padding:10px 16px;padding-top:calc(10px + var(--safe-t));
+  display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(12px);
+}
+.logo{
+  font-size:18px;font-weight:900;letter-spacing:-.3px;
+  color:var(--g600);display:flex;align-items:center;gap:6px;
+}
+.logo-leaf{font-size:22px;filter:drop-shadow(0 1px 3px rgba(59,109,17,.3))}
+
+/* Plan badge */
+.plan-badge{
+  display:flex;align-items:center;gap:4px;
+  padding:5px 12px;border-radius:100px;
+  font-size:12px;font-weight:800;border:none;cursor:pointer;
+  font-family:'Nunito',sans-serif;
+}
+.plan-badge.free{background:var(--g50);color:var(--g600);border:1.5px solid var(--g100)}
+.plan-badge.pro{background:linear-gradient(135deg,#F5A623,#E8670A);color:#fff}
+
+/* ── SCROLLABLE CONTENT ── */
+.content{padding:12px 14px;max-width:480px;margin:0 auto}
+
+/* ── CARDS ── */
+.card{
+  background:var(--tg-theme-secondary-bg-color,#fff);
+  border-radius:var(--tg-radius);
+  padding:16px;margin-bottom:10px;
+  box-shadow:0 1px 8px rgba(59,109,17,.07);
+}
+.card-title{
+  font-size:11px;font-weight:800;letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--tg-theme-hint-color,#5c7a3a);
+  margin-bottom:12px;
+}
+.hd-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+
+/* ── STATUS CHIP ── */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:800}
+.chip.ok{background:var(--g50);color:var(--g600)}
+.chip.over{background:var(--r50);color:var(--r600)}
+
+/* ── CALORIE RING ── */
+.ring-wrap{display:flex;justify-content:center;align-items:center;margin:4px 0 12px;position:relative}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;text-align:center}
+.ring-kcal{font-size:34px;font-weight:900;color:var(--tg-theme-text-color,#1a2e0a);line-height:1;letter-spacing:-1px}
+.ring-lbl{font-size:12px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:2px}
+.ring-remain{font-size:13px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a);text-align:center;margin:-6px 0 12px}
+.ring-remain b{color:var(--tg-theme-text-color,#1a2e0a);font-weight:800}
+
+/* ── MACROS ── */
+.mac-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mac-box{border-radius:10px;padding:10px 6px;text-align:center}
+.mac-box.p{background:var(--b50)}.mac-box.c{background:var(--a50)}.mac-box.f{background:var(--r50)}
+.mac-v{font-size:17px;font-weight:900;line-height:1}
+.mac-box.p .mac-v{color:var(--b600)}.mac-box.c .mac-v{color:var(--a600)}.mac-box.f .mac-v{color:var(--r600)}
+.mac-n{font-size:10px;font-weight:700;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:3px}
+.mac-bg{height:4px;background:rgba(0,0,0,.08);border-radius:2px;margin-top:6px;overflow:hidden}
+.mac-bar{height:4px;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.mac-box.p .mac-bar{background:var(--b400)}.mac-box.c .mac-bar{background:var(--a400)}.mac-box.f .mac-bar{background:var(--r400)}
+
+/* ── PRO EXTRAS (chol/vit) ── */
+.extra-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.06)}
+.extra-box{border-radius:10px;padding:10px;text-align:center}
+.extra-box.chol{background:#FFF5F5}
+.extra-box.vit{background:#F0FFF4}
+.extra-v-chol{font-size:15px;font-weight:800;color:var(--chol);line-height:1.2}
+.extra-v-vit{font-size:10px;font-weight:700;color:var(--vit);line-height:1.5}
+.extra-n{font-size:10px;font-weight:700;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:3px}
+
+/* ── FOOD ENTRY ── */
+.fe{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.fe:last-child{border-bottom:none}
+.fe-em{font-size:22px;flex-shrink:0;margin-top:1px}
+.fe-info{flex:1;min-width:0}
+.fe-name{font-size:14px;font-weight:700;color:var(--tg-theme-text-color,#1a2e0a)}
+.fe-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
+.tag.mac{background:rgba(0,0,0,.07);color:var(--tg-theme-hint-color,#5c7a3a)}
+.tag.tm{background:var(--g50);color:var(--g600)}
+.tag.cat{background:var(--a50);color:var(--a600)}
+.tag.chol{background:#FFF0F0;color:var(--chol)}
+.tag.vit{background:#E8FFF0;color:var(--vit)}
+.fe-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.fe-cal{font-size:13px;font-weight:800;color:var(--g400)}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--tg-theme-hint-color,#aaa);font-size:16px;padding:2px;border-radius:6px}
+.empty{text-align:center;padding:24px;color:var(--tg-theme-hint-color,#5c7a3a);font-size:14px;font-weight:600;line-height:1.7}
+
+/* ── SEARCH ── */
+.s-wrap{position:relative;margin-bottom:10px}
+.s-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--tg-theme-hint-color,#aaa);font-size:18px;pointer-events:none}
+.s-inp{width:100%;padding:11px 12px 11px 40px;
+  border:1.5px solid rgba(0,0,0,.1);border-radius:12px;
+  font-size:15px;font-family:'Nunito',sans-serif;font-weight:600;
+  background:var(--tg-theme-secondary-bg-color,#fff);
+  color:var(--tg-theme-text-color,#1a2e0a);outline:none}
+.s-inp:focus{border-color:var(--g400);box-shadow:0 0 0 3px rgba(90,154,26,.15)}
+
+/* ── FOOD SEARCH RESULTS ── */
+.food-res{display:flex;flex-direction:column;gap:7px;max-height:280px;overflow-y:auto}
+.fr{display:flex;align-items:center;gap:10px;
+  background:var(--g50);border-radius:11px;padding:10px 12px;cursor:pointer;transition:opacity .15s}
+.fr:active{opacity:.7}
+.fr-info{flex:1;min-width:0}
+.fr-nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tg-theme-text-color,#1a2e0a)}
+.fr-mc{font-size:11px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:2px}
+.fr-kc{font-size:13px;font-weight:800;color:var(--g400);white-space:nowrap;margin-right:8px}
+.add-btn{background:var(--g400);color:#fff;border:none;border-radius:9px;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;white-space:nowrap;flex-shrink:0}
+.add-btn:active{background:var(--g600)}
+
+/* ── INPUTS ── */
+.flbl{font-size:12px;font-weight:800;color:var(--tg-theme-hint-color,#5c7a3a);display:block;margin-bottom:4px;letter-spacing:.03em}
+input[type=text],input[type=number]{
+  border:1.5px solid rgba(0,0,0,.1);border-radius:11px;
+  padding:10px 12px;font-size:15px;font-weight:600;
+  background:var(--tg-theme-secondary-bg-color,#fff);
+  color:var(--tg-theme-text-color,#1a2e0a);outline:none;font-family:'Nunito',sans-serif;width:100%}
+input:focus{border-color:var(--g400);box-shadow:0 0 0 3px rgba(90,154,26,.15)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mb10{margin-bottom:10px}
+.act-btn{width:100%;background:var(--g400);color:#fff;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:6px;transition:background .15s}
+.act-btn:active{background:var(--g600)}
+
+/* ── HISTORY ── */
+.hbar{margin-bottom:14px}
+.hbar-dt{font-size:12px;font-weight:800;color:var(--tg-theme-hint-color,#5c7a3a);margin-bottom:6px}
+.hbar-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.hbar-bg{flex:1;height:7px;background:rgba(0,0,0,.08);border-radius:4px;overflow:hidden}
+.hbar-fill{height:7px;border-radius:4px;background:var(--g400);transition:width .4s}
+.hbar-fill.over{background:var(--r400)}
+.hbar-kc{font-size:11px;font-weight:800;color:var(--tg-theme-hint-color,#5c7a3a);min-width:72px;text-align:right}
+.hbar-macs{display:flex;gap:8px;font-size:11px;font-weight:700;flex-wrap:wrap}
+.hbar-foods{font-size:11px;font-weight:600;color:var(--tg-theme-hint-color,#aaa);margin-top:2px}
+
+/* ── PRO LOCK ROW ── */
+.lock-row{
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,#FFF8EC,#FFF3D6);
+  border:1.5px solid #F5D48A;border-radius:12px;
+  padding:13px 16px;margin-bottom:10px;cursor:pointer;
+}
+.lock-row:active{opacity:.8}
+.lock-lbl{font-size:13px;font-weight:800;color:#854F0B}
+.lock-sub{font-size:11px;font-weight:600;color:#BA7517;margin-top:2px}
+.pro-tag{
+  display:flex;align-items:center;gap:4px;
+  background:linear-gradient(135deg,#F5A623,#E8670A);color:#fff;
+  font-size:11px;font-weight:800;padding:5px 11px;border-radius:100px;flex-shrink:0;
+}
+
+/* ── CAT GRID ── */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cat-cell{border-radius:10px;padding:12px;text-align:center}
+.cat-cell.br{background:#FFF8EC}.cat-cell.lu{background:var(--b50)}
+.cat-cell.di{background:#E1F5EE}.cat-cell.sn{background:var(--pur50)}
+.cat-v{font-size:16px;font-weight:800}
+.cat-cell.br .cat-v{color:#854F0B}.cat-cell.lu .cat-v{color:var(--b600)}
+.cat-cell.di .cat-v{color:#0F6E56}.cat-cell.sn .cat-v{color:var(--pur600)}
+.cat-n{font-size:10px;font-weight:700;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:2px}
+.cat-cnt{font-size:9px;color:var(--tg-theme-hint-color,#aaa);margin-top:1px}
+
+/* ── WEEK CHART ── */
+.wchart{display:flex;align-items:flex-end;gap:5px;height:72px;margin-bottom:8px}
+.wc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.wc-bg{flex:1;width:100%;background:rgba(0,0,0,.07);border-radius:4px;display:flex;align-items:flex-end;overflow:hidden}
+.wc-fill{width:100%;border-radius:4px;background:var(--g400);transition:height .5s}
+.wc-fill.over{background:var(--r400)}
+.wc-lbl{font-size:8px;font-weight:800;color:var(--tg-theme-hint-color,#aaa);text-align:center}
+
+/* ── AI CARD ── */
+.ai-card{background:linear-gradient(135deg,var(--pur50),#E8F0FF);border:1.5px solid #C4B0FF;border-radius:14px;padding:16px;margin-bottom:10px}
+.ai-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ai-ico{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--pur400),var(--b400));display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex-shrink:0}
+.ai-title{font-size:15px;font-weight:800;color:var(--pur600)}
+.ai-sub{font-size:12px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:1px}
+.ai-btn{width:100%;background:linear-gradient(135deg,var(--pur400),var(--b400));color:#fff;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif}
+.ai-sug{background:var(--tg-theme-secondary-bg-color,#fff);border-radius:10px;padding:11px 12px;display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.ai-sug-info{flex:1}
+.ai-sug-nm{font-size:14px;font-weight:700;color:var(--tg-theme-text-color,#1a2e0a)}
+.ai-sug-sb{font-size:11px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:2px}
+.ai-sug-tip{font-size:10px;font-weight:600;color:var(--tg-theme-hint-color,#aaa);margin-top:2px}
+.ai-add{background:var(--pur50);border:1.5px solid #C4B0FF;color:var(--pur600);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;flex-shrink:0}
+
+/* ── SAVE BTN ── */
+.save-btn{width:100%;background:var(--g400);color:#fff;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:10px}
+.save-btn:active{background:var(--g600)}
+
+/* ── PRESET ROWS ── */
+.preset-row{display:flex;align-items:center;gap:10px;background:var(--g50);border-radius:10px;padding:11px 13px;cursor:pointer;border:none;text-align:left;width:100%;font-family:'Nunito',sans-serif;margin-bottom:8px;transition:opacity .15s}
+.preset-row:active{opacity:.7}
+.preset-nm{font-size:14px;font-weight:700;color:var(--tg-theme-text-color,#1a2e0a)}
+.preset-sb{font-size:11px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:1px}
+
+/* ── PLAN PAGE ── */
+.plan-hero{
+  background:linear-gradient(135deg,var(--g600),var(--t600));
+  border-radius:16px;padding:24px 20px;margin-bottom:12px;
+  text-align:center;color:#fff;
+  position:relative;overflow:hidden;
+}
+.plan-hero::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:120px;height:120px;border-radius:50%;
+  background:rgba(255,255,255,.08);pointer-events:none;
+}
+.plan-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.plan-col{background:var(--tg-theme-secondary-bg-color,#fff);border:1.5px solid rgba(0,0,0,.08);border-radius:14px;padding:14px}
+.plan-col.active{border:2px solid var(--g400)}
+.pcol-nm{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--tg-theme-hint-color,#5c7a3a);margin-bottom:6px}
+.pcol-pr{font-size:19px;font-weight:900;color:var(--tg-theme-text-color,#1a2e0a);line-height:1;margin-bottom:3px}
+.pcol-pr span{font-size:11px;font-weight:600;color:var(--tg-theme-hint-color,#aaa)}
+.plan-fl{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.plan-fl li{display:flex;align-items:flex-start;gap:6px;font-size:12px;font-weight:600;color:var(--tg-theme-text-color,#1a2e0a)}
+.plan-fl li i.ok{color:var(--g400);font-size:14px;flex-shrink:0;margin-top:1px}
+.plan-fl li i.no{color:#ccc;font-size:14px;flex-shrink:0;margin-top:1px}
+.plan-fl li.dim{color:#aaa}
+
+/* Stars Buy Button */
+.stars-btn{
+  width:100%;padding:15px;border:none;border-radius:14px;
+  font-size:16px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif;
+  background:linear-gradient(135deg,#F5A623,#E8670A);
+  color:#fff;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 20px rgba(245,166,35,.35);
+  transition:transform .15s,box-shadow .15s;
+}
+.stars-btn:active{transform:scale(.97);box-shadow:0 2px 10px rgba(245,166,35,.25)}
+.stars-btn .star-ico{font-size:20px}
+.buy-note{text-align:center;font-size:12px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a);margin-bottom:14px}
+.stars-info{background:var(--a50);border:1.5px solid #F5D48A;border-radius:12px;padding:14px;margin-bottom:12px}
+.stars-info p{font-size:13px;font-weight:600;color:#854F0B;line-height:1.65}
+.stars-info b{font-weight:800}
+
+/* ── BOTTOM NAV ── */
+#nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:var(--tg-theme-secondary-bg-color,#fff);
+  border-top:1px solid rgba(0,0,0,.07);
+  display:flex;
+  padding-bottom:var(--safe-b);
+  backdrop-filter:blur(16px);
+}
+.nbtn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:8px 4px;
+  font-size:10px;font-weight:800;
+  color:var(--tg-theme-hint-color,#aaa);
+  background:none;border:none;cursor:pointer;font-family:'Nunito',sans-serif;
+  transition:color .15s;letter-spacing:.01em;position:relative;
+}
+.nbtn i{font-size:22px;line-height:1}
+.nbtn.active{color:var(--g400)}
+.pro-dot{
+  position:absolute;top:6px;right:calc(50% - 20px);
+  width:7px;height:7px;border-radius:50%;
+  background:linear-gradient(135deg,#F5A623,#E8670A);
+  border:1.5px solid var(--tg-theme-secondary-bg-color,#fff);
+}
+
+/* ── SPINNER ── */
+.spinner{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(90,154,26,.2);border-top-color:var(--g400);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:calc(var(--nav) + var(--safe-b) + 12px);
+  left:50%;transform:translateX(-50%) translateY(10px);
+  background:#1a2e0a;color:#fff;padding:10px 20px;
+  border-radius:100px;font-size:14px;font-weight:700;
+  opacity:0;transition:all .25s;z-index:999;
+  white-space:nowrap;pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── TABS ── */
+.tab{display:none}.tab.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- APP BAR -->
+<div id="app-bar">
+  <div class="logo">
+    <span class="logo-leaf">🌿</span>
+    НутриДень
+  </div>
+  <button id="plan-badge" class="plan-badge free" onclick="switchTab('plan')">
+    <i class="ti ti-user" style="font-size:13px"></i>
+    <span id="badge-txt">Free</span>
+  </button>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ══ DASHBOARD ══ -->
+  <div id="tab-dashboard" class="tab active">
+
+    <!-- TG user banner -->
+    <div class="card" id="tg-banner" style="display:none;background:linear-gradient(135deg,var(--g600),var(--t600));padding:14px 16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <img id="tg-av" src="" alt="" style="width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.4);object-fit:cover;display:none"/>
+        <div>
+          <div style="font-size:15px;font-weight:800;color:#fff" id="tg-name">Привет!</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:1px" id="tg-sub">Отслеживаем питание вместе 🥗</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calories -->
+    <div class="card">
+      <div class="hd-row">
+        <div class="card-title" style="margin:0">Калории сегодня</div>
+        <span id="d-badge" class="chip ok">В норме</span>
+      </div>
+      <div class="ring-wrap">
+        <svg width="158" height="158" viewBox="0 0 158 158">
+          <circle cx="79" cy="79" r="65" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="13"/>
+          <circle id="ring-arc" cx="79" cy="79" r="65" fill="none" stroke="#5A9A1A"
+            stroke-width="13" stroke-linecap="round"
+            stroke-dasharray="408.41" stroke-dashoffset="408.41"
+            style="transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1),stroke .3s"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-kcal" id="d-cal">0</div>
+          <div class="ring-lbl">из <span id="d-goal">2000</span> ккал</div>
+        </div>
+      </div>
+      <div class="ring-remain">Осталось: <b id="d-rem">2000</b> ккал</div>
+    </div>
+
+    <!-- Категории PRO -->
+    <div class="card" id="cat-card" style="display:none">
+      <div class="card-title">Приёмы пищи</div>
+      <div class="cat-grid">
+        <div class="cat-cell br"><div class="cat-v" id="c-br-cal">0</div><div class="cat-n">🌅 Завтрак</div><div class="cat-cnt" id="c-br-n">0 блюд</div></div>
+        <div class="cat-cell lu"><div class="cat-v" id="c-lu-cal">0</div><div class="cat-n">☀️ Обед</div><div class="cat-cnt" id="c-lu-n">0 блюд</div></div>
+        <div class="cat-cell di"><div class="cat-v" id="c-di-cal">0</div><div class="cat-n">🌙 Ужин</div><div class="cat-cnt" id="c-di-n">0 блюд</div></div>
+        <div class="cat-cell sn"><div class="cat-v" id="c-sn-cal">0</div><div class="cat-n">🍎 Перекус</div><div class="cat-cnt" id="c-sn-n">0 блюд</div></div>
+      </div>
+    </div>
+
+    <!-- Macros -->
+    <div class="card">
+      <div class="card-title">Макросы</div>
+      <div class="mac-row">
+        <div class="mac-box p"><div class="mac-v" id="d-prot">0г</div><div class="mac-n">Белки</div><div class="mac-bg"><div class="mac-bar" id="d-prot-bar" style="width:0%"></div></div></div>
+        <div class="mac-box c"><div class="mac-v" id="d-carb">0г</div><div class="mac-n">Углеводы</div><div class="mac-bg"><div class="mac-bar" id="d-carb-bar" style="width:0%"></div></div></div>
+        <div class="mac-box f"><div class="mac-v" id="d-fat">0г</div><div class="mac-n">Жиры</div><div class="mac-bg"><div class="mac-bar" id="d-fat-bar" style="width:0%"></div></div></div>
+      </div>
+      <!-- PRO: холестерин и витамины -->
+      <div id="extra-macros" style="display:none">
+        <div class="extra-row">
+          <div class="extra-box chol"><div class="extra-v-chol" id="d-chol">0мг</div><div class="extra-n">🫀 Холестерин</div><div style="font-size:9px;color:#aaa;margin-top:1px">норма &lt;300мг</div></div>
+          <div class="extra-box vit"><div class="extra-v-vit" id="d-vit">—</div><div class="extra-n">🍃 Витамины</div><div style="font-size:9px;color:#aaa;margin-top:1px">из ваших блюд</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today entries -->
+    <div class="card">
+      <div class="card-title">Съедено сегодня</div>
+      <div id="today-list"><div class="empty">Пока ничего<br><small style="font-size:12px">Нажмите + чтобы добавить</small></div></div>
+    </div>
+  </div>
+
+  <!-- ══ ADD ══ -->
+  <div id="tab-add" class="tab">
+    <!-- Категория PRO -->
+    <div class="card" id="cat-sel" style="display:none">
+      <div class="card-title">Приём пищи</div>
+      <div class="g2" style="gap:8px">
+        <button class="preset-row" style="justify-content:center;margin:0" onclick="setCat('breakfast')">🌅 Завтрак</button>
+        <button class="preset-row" style="justify-content:center;margin:0" onclick="setCat('lunch')">☀️ Обед</button>
+        <button class="preset-row" style="justify-content:center;margin:0" onclick="setCat('dinner')">🌙 Ужин</button>
+        <button class="preset-row" style="justify-content:center;margin:0" onclick="setCat('snack')">🍎 Перекус</button>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:8px;text-align:center">Выбрано: <b id="cur-cat">Без категории</b></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Поиск продукта</div>
+      <div class="s-wrap"><i class="ti ti-search"></i>
+        <input type="text" class="s-inp" id="s-inp" placeholder="Курица, рис, яблоко..." oninput="filterFoods()"/>
+      </div>
+      <div class="food-res" id="food-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Добавить вручную</div>
+      <div class="mb10"><label class="flbl">Название</label><input type="text" id="m-name" placeholder="Название продукта"/></div>
+      <div class="g2 mb10">
+        <div><label class="flbl">Калории</label><input type="number" id="m-cal" placeholder="0"/></div>
+        <div><label class="flbl">Белки (г)</label><input type="number" id="m-prot" placeholder="0"/></div>
+      </div>
+      <div class="g2 mb10">
+        <div><label class="flbl">Углеводы (г)</label><input type="number" id="m-carb" placeholder="0"/></div>
+        <div><label class="flbl">Жиры (г)</label><input type="number" id="m-fat" placeholder="0"/></div>
+      </div>
+      <button class="act-btn" onclick="addCustom()">+ Добавить продукт</button>
+    </div>
+  </div>
+
+  <!-- ══ HISTORY ══ -->
+  <div id="tab-history" class="tab">
+    <div class="card" id="wchart-card" style="display:none">
+      <div class="card-title">Калории по дням</div>
+      <div class="wchart" id="wchart"></div>
+      <div id="wchart-lbl" style="display:flex;justify-content:space-between;font-size:8px;font-weight:800;color:var(--tg-theme-hint-color,#aaa)"></div>
+    </div>
+    <div class="lock-row" id="chart-lock" onclick="openPaywall()">
+      <div><div class="lock-lbl">📊 График калорий за 7 дней</div><div class="lock-sub">Визуальный анализ питания</div></div>
+      <div class="pro-tag">⭐ PRO</div>
+    </div>
+    <div class="card">
+      <div class="card-title">История за 7 дней</div>
+      <div id="history-list"><div class="empty">Нет записей</div></div>
+    </div>
+    <div class="card" id="wsum-card" style="display:none">
+      <div class="card-title">Сводка за неделю</div>
+      <div id="wsum"></div>
+    </div>
+    <div class="lock-row" id="sum-lock" onclick="openPaywall()">
+      <div><div class="lock-lbl">📈 Подробная недельная сводка</div><div class="lock-sub">Среднее, стрик дней, тренды</div></div>
+      <div class="pro-tag">⭐ PRO</div>
+    </div>
+  </div>
+
+  <!-- ══ GOALS ══ -->
+  <div id="tab-goals" class="tab">
+    <div class="card">
+      <div class="card-title">Дневные цели</div>
+      <div class="mb10"><label class="flbl">Калории (ккал)</label><input type="number" id="s-cal" placeholder="2000"/></div>
+      <div class="g3 mb10">
+        <div><label class="flbl">Белки (г)</label><input type="number" id="s-prot" placeholder="150"/></div>
+        <div><label class="flbl">Углеводы (г)</label><input type="number" id="s-carb" placeholder="250"/></div>
+        <div><label class="flbl">Жиры (г)</label><input type="number" id="s-fat" placeholder="65"/></div>
+      </div>
+      <button class="save-btn" id="goals-btn" onclick="saveGoals()">Сохранить цели</button>
+    </div>
+    <div class="ai-card" id="ai-card" style="display:none">
+      <div class="ai-hd">
+        <div class="ai-ico"><i class="ti ti-robot"></i></div>
+        <div><div class="ai-title">ИИ-предложения блюд</div><div class="ai-sub">60-дневное меню под ваши цели</div></div>
+      </div>
+      <div id="ai-list"></div>
+      <button class="ai-btn" onclick="generateAI()"><i class="ti ti-refresh" style="vertical-align:-2px;margin-right:5px"></i>Обновить</button>
+    </div>
+    <div class="lock-row" id="ai-lock" onclick="openPaywall()">
+      <div><div class="lock-lbl">🤖 ИИ-предложения блюд</div><div class="lock-sub">60 дней персонального меню</div></div>
+      <div class="pro-tag">⭐ PRO</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Быстрые пресеты</div>
+      <button class="preset-row" onclick="setPreset(1800,140,200,60)"><span style="font-size:20px">🥗</span><div><div class="preset-nm">Похудение</div><div class="preset-sb">1800 ккал · Б:140 · У:200 · Ж:60г</div></div></button>
+      <button class="preset-row" onclick="setPreset(2500,180,300,80)"><span style="font-size:20px">💪</span><div><div class="preset-nm">Набор массы</div><div class="preset-sb">2500 ккал · Б:180 · У:300 · Ж:80г</div></div></button>
+      <button class="preset-row" onclick="setPreset(2000,150,250,65)" style="margin-bottom:0"><span style="font-size:20px">⚖️</span><div><div class="preset-nm">Поддержание</div><div class="preset-sb">2000 ккал · Б:150 · У:250 · Ж:65г</div></div></button>
+    </div>
+  </div>
+
+  <!-- ══ PLAN ══ -->
+  <div id="tab-plan" class="tab">
+    <div class="plan-hero">
+      <div style="font-size:42px;margin-bottom:10px">⭐</div>
+      <div style="font-size:22px;font-weight:900;margin-bottom:6px">НутриДень Pro</div>
+      <div style="font-size:14px;opacity:.85;line-height:1.55">Полный контроль над питанием</div>
+    </div>
+
+    <div class="plan-cols">
+      <div class="plan-col active" id="free-col">
+        <div class="pcol-nm">Бесплатный</div>
+        <div class="pcol-pr">0 <span>₽/мес</span></div>
+        <ul class="plan-fl">
+          <li><i class="ti ti-check ok"></i>Счётчик калорий</li>
+          <li><i class="ti ti-check ok"></i>50+ продуктов</li>
+          <li><i class="ti ti-check ok"></i>История 7 дней</li>
+          <li><i class="ti ti-check ok"></i>3 пресета</li>
+          <li class="dim"><i class="ti ti-x no"></i>Холестерин</li>
+          <li class="dim"><i class="ti ti-x no"></i>Витамины</li>
+          <li class="dim"><i class="ti ti-x no"></i>Время приёма</li>
+          <li class="dim"><i class="ti ti-x no"></i>ИИ-меню</li>
+        </ul>
+      </div>
+      <div class="plan-col" id="pro-col">
+        <div class="pcol-nm" style="color:var(--a600)">⭐ Pro</div>
+        <div class="pcol-pr" style="color:var(--a600)">~300 <span>₽/мес</span></div>
+        <ul class="plan-fl">
+          <li><i class="ti ti-check ok"></i>Всё из Free</li>
+          <li><i class="ti ti-check ok"></i>Холестерин</li>
+          <li><i class="ti ti-check ok"></i>Витамины</li>
+          <li><i class="ti ti-check ok"></i>Время приёма</li>
+          <li><i class="ti ti-check ok"></i>Категории блюд</li>
+          <li><i class="ti ti-check ok"></i>60 дней ИИ-меню</li>
+          <li><i class="ti ti-check ok"></i>График и сводка</li>
+          <li><i class="ti ti-check ok"></i>Новинки первым</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="upgrade-section">
+      <div class="stars-info">
+        <p>💫 Оплата через <b>Telegram Stars</b><br>
+        250 ⭐ = ~300 ₽ · Безопасно, без карт<br>
+        Купить звёзды: Telegram → Настройки → Telegram Stars</p>
+      </div>
+      <button class="stars-btn" onclick="buyStars()">
+        <span class="star-ico">⭐</span>
+        Подключить Pro — 250 Stars/мес
+      </button>
+      <div class="buy-note">Оплата через @Meloman_rekords · Отмена в любой момент</div>
+    </div>
+
+    <div id="pro-active" style="display:none">
+      <div style="background:var(--g50);border:2px solid var(--g400);border-radius:14px;padding:20px;text-align:center;margin-bottom:12px">
+        <div style="font-size:40px;margin-bottom:8px">🎉</div>
+        <div style="font-size:18px;font-weight:900;color:var(--g600);margin-bottom:4px">Pro активен!</div>
+        <div style="font-size:13px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a)">Все функции разблокированы. Спасибо!</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Что такое Telegram Stars?</div>
+      <div style="font-size:13px;font-weight:600;color:var(--tg-theme-hint-color,#5c7a3a);line-height:1.75">
+        ⭐ Stars — встроенная валюта Telegram<br>
+        💳 Купить: Настройки → Telegram Stars<br>
+        🔒 Безопасно — данные карты только у Telegram<br>
+        📱 Работает на iOS, Android, Desktop
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav id="nav">
+  <button class="nbtn active" id="nav-dashboard" onclick="switchTab('dashboard')"><i class="ti ti-chart-pie"></i>Главная</button>
+  <button class="nbtn" id="nav-add" onclick="switchTab('add')"><i class="ti ti-circle-plus"></i>Добавить</button>
+  <button class="nbtn" id="nav-history" onclick="switchTab('history')"><i class="ti ti-calendar-week"></i>История</button>
+  <button class="nbtn" id="nav-goals" onclick="switchTab('goals')"><i class="ti ti-target"></i>Цели</button>
+  <button class="nbtn" id="nav-plan" onclick="switchTab('plan')"><i class="ti ti-crown"></i>Тариф<span class="pro-dot" id="pro-dot"></span></button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+// TELEGRAM WEB APP INIT
+// ══════════════════════════════════════════════════
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  // Цвет кнопки назад и хедера
+  tg.setHeaderColor && tg.setHeaderColor('#3B6D11');
+}
+
+// ══════════════════════════════════════════════════
+// PRODUCTS DATABASE
+// ══════════════════════════════════════════════════
+var FOODS = [
+  {emoji:'🍗',name:'Куриная грудь (100г)',cal:165,p:31,c:0,f:3.6,chol:85,vit:'B3, B6',fruit:false},
+  {emoji:'🥩',name:'Говядина (100г)',cal:250,p:26,c:0,f:17,chol:90,vit:'B12, железо',fruit:false},
+  {emoji:'🥩',name:'Свинина нежирная (100г)',cal:242,p:27,c:0,f:14,chol:80,vit:'B1, B6',fruit:false},
+  {emoji:'🍗',name:'Индейка (100г)',cal:189,p:29,c:0,f:7,chol:76,vit:'B3, B6',fruit:false},
+  {emoji:'🐟',name:'Лосось (100г)',cal:208,p:20,c:0,f:13,chol:63,vit:'D, B12, Омега-3',fruit:false},
+  {emoji:'🐟',name:'Тунец (100г)',cal:132,p:28,c:0,f:1,chol:60,vit:'B3, B12',fruit:false},
+  {emoji:'🐟',name:'Треска (100г)',cal:82,p:18,c:0,f:1,chol:55,vit:'B12, йод',fruit:false},
+  {emoji:'🦐',name:'Креветки (100г)',cal:99,p:20,c:1,f:1,chol:189,vit:'B12, йод',fruit:false},
+  {emoji:'🥚',name:'Яйцо варёное (1 шт)',cal:78,p:6.3,c:0.6,f:5.3,chol:212,vit:'D, B12, A',fruit:false},
+  {emoji:'🧀',name:'Творог 5% (100г)',cal:121,p:17,c:3.3,f:5,chol:17,vit:'B2, кальций',fruit:false},
+  {emoji:'🫙',name:'Греческий йогурт (100г)',cal:59,p:10,c:3.6,f:0.4,chol:10,vit:'B2, кальций',fruit:false},
+  {emoji:'🥛',name:'Молоко 2.5% (200мл)',cal:104,p:5.6,c:9.4,f:5,chol:20,vit:'D, кальций',fruit:false},
+  {emoji:'🥛',name:'Кефир 1% (200мл)',cal:80,p:5.6,c:7.8,f:1,chol:8,vit:'B2, кальций',fruit:false},
+  {emoji:'🌾',name:'Овсянка (100г)',cal:389,p:17,c:66,f:7,chol:0,vit:'B1, железо',fruit:false},
+  {emoji:'🫘',name:'Гречка (100г)',cal:343,p:13,c:71,f:3.4,chol:0,vit:'B1, магний',fruit:false},
+  {emoji:'🍚',name:'Рис варёный (100г)',cal:130,p:2.7,c:28,f:0.3,chol:0,vit:'B1',fruit:false},
+  {emoji:'🫘',name:'Киноа (100г)',cal:222,p:8,c:39,f:4,chol:0,vit:'B1, магний',fruit:false},
+  {emoji:'🍞',name:'Хлеб цельнозерновой',cal:69,p:3.6,c:12,f:0.9,chol:0,vit:'B1, клетчатка',fruit:false},
+  {emoji:'🥦',name:'Брокколи (100г)',cal:34,p:2.8,c:7,f:0.4,chol:0,vit:'C, K, фолат',fruit:false},
+  {emoji:'🥕',name:'Морковь (100г)',cal:41,p:0.9,c:10,f:0.2,chol:0,vit:'A, B6',fruit:false},
+  {emoji:'🍅',name:'Помидор (100г)',cal:18,p:0.9,c:3.9,f:0.2,chol:0,vit:'C, ликопин',fruit:false},
+  {emoji:'🫑',name:'Болгарский перец (100г)',cal:31,p:1,c:6,f:0.3,chol:0,vit:'C, B6',fruit:false},
+  {emoji:'🍃',name:'Шпинат (100г)',cal:23,p:2.9,c:3.6,f:0.4,chol:0,vit:'K, фолат, железо',fruit:false},
+  {emoji:'🍎',name:'Яблоко (1 шт)',cal:52,p:0.3,c:14,f:0.2,chol:0,vit:'C, клетчатка',fruit:true},
+  {emoji:'🍌',name:'Банан (1 шт)',cal:89,p:1.1,c:23,f:0.3,chol:0,vit:'B6, калий',fruit:true},
+  {emoji:'🍊',name:'Апельсин (1 шт)',cal:47,p:0.9,c:12,f:0.1,chol:0,vit:'C, фолат',fruit:true},
+  {emoji:'🫐',name:'Черника (100г)',cal:57,p:0.7,c:14,f:0.3,chol:0,vit:'C, антиоксид.',fruit:true},
+  {emoji:'🍓',name:'Клубника (100г)',cal:32,p:0.7,c:7.7,f:0.3,chol:0,vit:'C, марганец',fruit:true},
+  {emoji:'🥝',name:'Киви (1 шт)',cal:42,p:0.8,c:10,f:0.4,chol:0,vit:'C, K',fruit:true},
+  {emoji:'🍇',name:'Виноград (100г)',cal:69,p:0.6,c:18,f:0.2,chol:0,vit:'C, K',fruit:true},
+  {emoji:'🥭',name:'Манго (100г)',cal:60,p:0.8,c:15,f:0.4,chol:0,vit:'C, A',fruit:true},
+  {emoji:'🍑',name:'Персик (1 шт)',cal:39,p:0.9,c:10,f:0.3,chol:0,vit:'C, A',fruit:true},
+  {emoji:'🍋',name:'Лимон (1 шт)',cal:29,p:1.1,c:9,f:0.3,chol:0,vit:'C, B6',fruit:true},
+  {emoji:'🍒',name:'Вишня (100г)',cal:50,p:1,c:12,f:0.3,chol:0,vit:'C, антиоксид.',fruit:true},
+  {emoji:'🥑',name:'Авокадо (100г)',cal:160,p:2,c:9,f:15,chol:0,vit:'E, K, фолат',fruit:false},
+  {emoji:'🥜',name:'Миндаль (30г)',cal:174,p:6,c:6,f:15,chol:0,vit:'E, магний',fruit:false},
+  {emoji:'🥜',name:'Грецкий орех (30г)',cal:196,p:5,c:4,f:20,chol:0,vit:'Омега-3, E',fruit:false},
+  {emoji:'🥜',name:'Арахисовая паста (1 ст.л.)',cal:94,p:4,c:3,f:8,chol:0,vit:'B3, E',fruit:false},
+  {emoji:'🧈',name:'Оливковое масло (1 ст.л.)',cal:119,p:0,c:0,f:13.5,chol:0,vit:'E, K',fruit:false},
+  {emoji:'🫘',name:'Чечевица (100г)',cal:230,p:18,c:40,f:1,chol:0,vit:'фолат, железо',fruit:false},
+  {emoji:'🫘',name:'Нут (100г)',cal:364,p:19,c:61,f:6,chol:0,vit:'фолат, железо',fruit:false},
+  {emoji:'🍠',name:'Батат (100г)',cal:86,p:1.6,c:20,f:0.1,chol:0,vit:'A, B6, C',fruit:false},
+  {emoji:'🍫',name:'Шоколад тёмный 85% (20г)',cal:122,p:2,c:8,f:10,chol:2,vit:'магний, антиоксид.',fruit:false},
+  {emoji:'🥬',name:'Эдамаме (100г)',cal:122,p:11,c:10,f:5,chol:0,vit:'K, фолат',fruit:false},
+  {emoji:'🍄',name:'Грибы шампиньоны (100г)',cal:27,p:3.1,c:4,f:0.3,chol:0,vit:'B2, D',fruit:false},
+  {emoji:'🥗',name:'Огурец (100г)',cal:15,p:0.7,c:3.6,f:0.1,chol:0,vit:'K, C',fruit:false},
+  {emoji:'🧀',name:'Сыр твёрдый (30г)',cal:114,p:7,c:0.4,f:9,chol:28,vit:'A, кальций',fruit:false},
+  {emoji:'🍖',name:'Куриные бёдра (100г)',cal:215,p:26,c:0,f:12,chol:95,vit:'B6, B12',fruit:false},
+  {emoji:'🐟',name:'Скумбрия (100г)',cal:262,p:19,c:0,f:20,chol:95,vit:'D, B12, Омега-3',fruit:false},
+  {emoji:'🌾',name:'Бурый рис (100г)',cal:216,p:5,c:45,f:2,chol:0,vit:'B1, магний',fruit:false},
+];
+
+var MONTHS = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+var CATS = {breakfast:'Завтрак',lunch:'Обед',dinner:'Ужин',snack:'Перекус'};
+var CATS_ICON = {breakfast:'🌅',lunch:'☀️',dinner:'🌙',snack:'🍎'};
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+var goals = {cal:2000,p:150,c:250,f:65};
+var todayEntries = [];
+var historyMap = {};
+var isPro = false;
+var curCat = '';
+
+// ══════════════════════════════════════════════════
+// TELEGRAM USER
+// ══════════════════════════════════════════════════
+function initTG() {
+  if (!tg) return;
+  var user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (user) {
+    document.getElementById('tg-banner').style.display = 'block';
+    document.getElementById('tg-name').textContent = 'Привет, ' + (user.first_name || 'друг') + '!';
+    if (user.photo_url) {
+      var av = document.getElementById('tg-av');
+      av.src = user.photo_url;
+      av.style.display = 'block';
+    }
+  }
+  // Проверяем Pro через URL параметр (бот передаёт ?pro=1 после оплаты)
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('pro') === '1') {
+    isPro = true;
+    localStorage.setItem('nd_pro', 'true');
+  }
+  // Применяем тему TG
+  if (tg.colorScheme === 'dark') {
+    document.body.classList.add('tg-dark');
+  }
+}
+
+// ══════════════════════════════════════════════════
+// PAYMENT — Stars через бота
+// ══════════════════════════════════════════════════
+function buyStars() {
+  // Открываем бота для оплаты
+  if (tg && tg.openTelegramLink) {
+    // В Mini App открываем бота
+    tg.openTelegramLink('https://t.me/Meloman_rekords?start=buy_pro');
+  } else {
+    // В браузере — показываем инструкцию
+    showToast('Откройте бота @Meloman_rekords в Telegram');
+    setTimeout(function() {
+      window.open('https://t.me/Meloman_rekords?start=buy_pro', '_blank');
+    }, 800);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════════
+function load() {
+  try {
+    var g = localStorage.getItem('nd_goals'); if (g) goals = JSON.parse(g);
+    var h = localStorage.getItem('nd_hist');  if (h) historyMap = JSON.parse(h);
+    var p = localStorage.getItem('nd_pro');   if (p) isPro = JSON.parse(p);
+    todayEntries = historyMap[todayKey()] || [];
+  } catch(e) {}
+  document.getElementById('s-cal').value  = goals.cal;
+  document.getElementById('s-prot').value = goals.p;
+  document.getElementById('s-carb').value = goals.c;
+  document.getElementById('s-fat').value  = goals.f;
+  updateProUI();
+  filterFoods();
+  updateDash();
+  renderHistory();
+  if (isPro) generateAI();
+}
+function persist() {
+  historyMap[todayKey()] = todayEntries;
+  localStorage.setItem('nd_goals', JSON.stringify(goals));
+  localStorage.setItem('nd_hist',  JSON.stringify(historyMap));
+  localStorage.setItem('nd_pro',   JSON.stringify(isPro));
+}
+function todayKey() { return new Date().toISOString().slice(0,10); }
+
+// ══════════════════════════════════════════════════
+// PRO UI
+// ══════════════════════════════════════════════════
+function updateProUI() {
+  var badge = document.getElementById('plan-badge');
+  var dot   = document.getElementById('pro-dot');
+  var fc = document.getElementById('free-col'), pc = document.getElementById('pro-col');
+  var up = document.getElementById('upgrade-section'), pa = document.getElementById('pro-active');
+  if (isPro) {
+    badge.className = 'plan-badge pro';
+    badge.innerHTML = '⭐ <span>Pro</span>';
+    dot.style.display = 'none';
+    show('cat-card'); show('cat-sel'); show('wchart-card'); show('wsum-card'); show('ai-card');
+    hide('chart-lock'); hide('sum-lock'); hide('ai-lock');
+    fc.style.border = ''; pc.style.border = '2px solid var(--g400)';
+    up.style.display = 'none'; pa.style.display = 'block';
+    document.getElementById('tg-sub').textContent = 'Pro активен ⭐ — все функции открыты';
+    document.getElementById('extra-macros').style.display = 'block';
+  } else {
+    badge.className = 'plan-badge free';
+    badge.innerHTML = '<i class="ti ti-user" style="font-size:13px"></i><span> Free</span>';
+    dot.style.display = 'block';
+    hide('cat-card'); hide('cat-sel'); hide('wchart-card'); hide('wsum-card'); hide('ai-card');
+    show('chart-lock'); show('sum-lock'); show('ai-lock');
+    fc.style.border = '2px solid var(--g400)'; pc.style.border = '';
+    up.style.display = 'block'; pa.style.display = 'none';
+    document.getElementById('extra-macros').style.display = 'none';
+  }
+}
+function show(id){ var el=document.getElementById(id); if(el) el.style.display='block'; }
+function hide(id){ var el=document.getElementById(id); if(el) el.style.display='none'; }
+
+// ══════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════
+function totals() {
+  return todayEntries.reduce(function(a,e){return{cal:a.cal+e.cal,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f};},{cal:0,p:0,c:0,f:0});
+}
+function updateDash() {
+  var t = totals();
+  var circ = 2*Math.PI*65; // 408.41
+  var arc = document.getElementById('ring-arc');
+  arc.style.strokeDashoffset = circ*(1-Math.min(1,t.cal/goals.cal));
+  arc.style.stroke = t.cal>goals.cal ? '#E74C3C' : '#5A9A1A';
+  setText('d-cal', Math.round(t.cal));
+  setText('d-goal', goals.cal);
+  setText('d-rem', Math.max(0, goals.cal-Math.round(t.cal)));
+  var b = document.getElementById('d-badge');
+  b.textContent = t.cal>goals.cal ? 'Превышено' : 'В норме';
+  b.className = t.cal>goals.cal ? 'chip over' : 'chip ok';
+  setText('d-prot', Math.round(t.p)+'г');
+  setText('d-carb', Math.round(t.c)+'г');
+  setText('d-fat',  Math.round(t.f)+'г');
+  setWidth('d-prot-bar', Math.min(100,(t.p/goals.p)*100));
+  setWidth('d-carb-bar', Math.min(100,(t.c/goals.c)*100));
+  setWidth('d-fat-bar',  Math.min(100,(t.f/goals.f)*100));
+  // PRO extras
+  if (isPro && todayEntries.length > 0) {
+    var totalChol = todayEntries.reduce(function(a,e){return a+(e.chol||0);},0);
+    var vitSet = {};
+    todayEntries.forEach(function(e){ if(e.vit) e.vit.split(',').forEach(function(v){vitSet[v.trim()]=true;}); });
+    var vitList = Object.keys(vitSet).slice(0,5);
+    document.getElementById('d-chol').textContent = Math.round(totalChol)+'мг';
+    document.getElementById('d-chol').style.color = totalChol>300?'#E74C3C':'#C0392B';
+    document.getElementById('d-vit').textContent = vitList.length ? vitList.join(', ') : '—';
+    show('extra-macros');
+  } else {
+    hide('extra-macros');
+  }
+  updateCats();
+  renderToday();
+}
+function updateCats() {
+  if (!isPro) return;
+  var cats = {breakfast:{cal:0,n:0},lunch:{cal:0,n:0},dinner:{cal:0,n:0},snack:{cal:0,n:0}};
+  todayEntries.forEach(function(e){var k=e.cat||'snack';if(cats[k]){cats[k].cal+=e.cal;cats[k].n++;}});
+  var map={breakfast:'br',lunch:'lu',dinner:'di',snack:'sn'};
+  Object.keys(map).forEach(function(k){
+    var id=map[k];
+    setText('c-'+id+'-cal',Math.round(cats[k].cal)+'ккал');
+    setText('c-'+id+'-n',cats[k].n+' блюд');
+  });
+}
+function renderToday() {
+  var el = document.getElementById('today-list');
+  if (!todayEntries.length) {
+    el.innerHTML='<div class="empty">Пока ничего<br><small>Нажмите + чтобы добавить</small></div>'; return;
+  }
+  el.innerHTML = todayEntries.map(function(e,i){
+    var tags = '<span class="tag mac">Б:'+Math.round(e.p)+'г У:'+Math.round(e.c)+'г Ж:'+Math.round(e.f)+'г</span>';
+    if (isPro && e.chol)          tags += '<span class="tag chol">🫀'+e.chol+'мг</span>';
+    if (isPro && e.fruit && e.vit) tags += '<span class="tag vit">🍃'+e.vit+'</span>';
+    if (isPro && e.cat && CATS[e.cat]) tags += '<span class="tag cat">'+CATS_ICON[e.cat]+' '+CATS[e.cat]+'</span>';
+    if (isPro && e.time) tags += '<span class="tag tm">⏰'+e.time+'</span>';
+    return '<div class="fe"><span class="fe-em">'+(e.emoji||'🍽️')+'</span>'+
+      '<div class="fe-info"><div class="fe-name">'+e.name+'</div>'+
+      '<div class="fe-tags">'+tags+'</div></div>'+
+      '<div class="fe-right"><span class="fe-cal">'+Math.round(e.cal)+'ккал</span>'+
+      '<button class="del-btn" onclick="removeEntry('+i+')"><i class="ti ti-x"></i></button></div></div>';
+  }).join('');
+}
+function removeEntry(i) { todayEntries.splice(i,1); persist(); updateDash(); renderHistory(); }
+
+// ══════════════════════════════════════════════════
+// ADD FOOD
+// ══════════════════════════════════════════════════
+function setCat(cat) {
+  curCat = cat;
+  document.getElementById('cur-cat').textContent = (CATS_ICON[cat]||'')+' '+(CATS[cat]||'Без категории');
+  haptic('light');
+}
+function filterFoods() {
+  var q = (document.getElementById('s-inp').value||'').toLowerCase();
+  var list = FOODS.filter(function(f){return !q||f.name.toLowerCase().indexOf(q)!==-1;});
+  var el = document.getElementById('food-list');
+  if (!list.length) { el.innerHTML='<div class="empty" style="padding:14px">Ничего не найдено</div>'; return; }
+  el.innerHTML = list.map(function(f){
+    var data = JSON.stringify(f).replace(/"/g,'&quot;');
+    var extra = '';
+    if (isPro && f.fruit && f.vit) extra += ' 🍃'+f.vit;
+    if (isPro && f.chol)           extra += ' 🫀'+f.chol+'мг';
+    return '<div class="fr"><span style="font-size:22px;flex-shrink:0">'+f.emoji+'</span>'+
+      '<div class="fr-info"><div class="fr-nm">'+f.name+'</div>'+
+      '<div class="fr-mc">Б:'+f.p+'г · У:'+f.c+'г · Ж:'+f.f+'г'+extra+'</div></div>'+
+      '<span class="fr-kc">'+f.cal+'ккал</span>'+
+      '<button class="add-btn" onclick="addFood(this)" data-food="'+data+'">+</button></div>';
+  }).join('');
+}
+function addFood(btn) {
+  var raw = btn.getAttribute('data-food').replace(/&quot;/g,'"');
+  quickAdd(JSON.parse(raw));
+}
+function quickAdd(f) {
+  var now = new Date();
+  var tm = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  todayEntries.push({
+    emoji:f.emoji,name:f.name,cal:f.cal,p:f.p,c:f.c,f:f.f,
+    chol:f.chol||0,vit:f.vit||'',fruit:f.fruit||false,
+    cat:isPro?curCat:'',time:tm
+  });
+  persist(); updateDash(); renderHistory();
+  switchTab('dashboard');
+  showToast('✓ '+f.name.split('(')[0].trim()+' добавлен');
+  haptic('medium');
+}
+function addCustom() {
+  var name=document.getElementById('m-name').value.trim();
+  var cal=parseFloat(document.getElementById('m-cal').value)||0;
+  var p=parseFloat(document.getElementById('m-prot').value)||0;
+  var c=parseFloat(document.getElementById('m-carb').value)||0;
+  var f=parseFloat(document.getElementById('m-fat').value)||0;
+  if(!name||!cal){showToast('Введите название и калории');return;}
+  quickAdd({emoji:'🍽️',name:name,cal:cal,p:p,c:c,f:f,chol:0,vit:'',fruit:false});
+  ['m-name','m-cal','m-prot','m-carb','m-fat'].forEach(function(id){document.getElementById(id).value='';});
+}
+
+// ══════════════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════════════
+function getDays() {
+  var days=[];
+  for(var i=0;i<7;i++){
+    var d=new Date(); d.setDate(d.getDate()-i);
+    var key=d.toISOString().slice(0,10);
+    days.push({key:key,date:d,entries:i===0?todayEntries:(historyMap[key]||[])});
+  }
+  return days;
+}
+function renderHistory() {
+  var days=getDays(), el=document.getElementById('history-list');
+  el.innerHTML=days.map(function(day,i){
+    var t=day.entries.reduce(function(a,e){return{cal:a.cal+e.cal,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f};},{cal:0,p:0,c:0,f:0});
+    var pct=Math.min(100,(t.cal/goals.cal)*100), over=t.cal>goals.cal;
+    var ds=i===0?'Сегодня':i===1?'Вчера':(day.date.getDate()+' '+MONTHS[day.date.getMonth()]);
+    if(!day.entries.length&&i>0) return '<div class="hbar"><div class="hbar-dt">'+ds+' — нет записей</div></div>';
+    var ob=over?' <span class="chip over" style="font-size:10px;padding:2px 8px">↑</span>':'';
+    var foods=day.entries.map(function(e){return (e.emoji||'🍽️')+' '+e.name.split('(')[0].trim();}).join(' · ');
+    return '<div class="hbar">'+
+      '<div class="hbar-dt">'+ds+' — <b>'+Math.round(t.cal)+'</b>/'+goals.cal+' ккал'+ob+'</div>'+
+      '<div class="hbar-row"><div class="hbar-bg"><div class="hbar-fill'+(over?' over':'')+'" style="width:'+pct+'%"></div></div><span class="hbar-kc">'+Math.round(t.cal)+'ккал</span></div>'+
+      '<div class="hbar-macs"><span style="color:#2E86DE">Б:'+Math.round(t.p)+'г</span><span style="color:#F5A623">У:'+Math.round(t.c)+'г</span><span style="color:#E74C3C">Ж:'+Math.round(t.f)+'г</span></div>'+
+      (foods?'<div class="hbar-foods">'+foods+'</div>':'')+
+      '</div>';
+  }).join('');
+  if(isPro){renderChart(days);renderSummary(days);}
+}
+function renderChart(days){
+  var el=document.getElementById('wchart'),lb=document.getElementById('wchart-lbl');
+  if(!el)return;
+  var rev=days.slice().reverse();
+  var maxC=Math.max(goals.cal,Math.max.apply(null,rev.map(function(d){return d.entries.reduce(function(a,e){return a+e.cal;},0);})));
+  el.innerHTML=rev.map(function(day){
+    var cal=day.entries.reduce(function(a,e){return a+e.cal;},0);
+    var h=cal?Math.max(8,Math.round((cal/maxC)*100)):4;
+    return '<div class="wc-col"><div class="wc-bg"><div class="wc-fill'+(cal>goals.cal?' over':'')+'" style="height:'+h+'%"></div></div></div>';
+  }).join('');
+  lb.innerHTML=rev.map(function(d){return '<span class="wc-lbl">'+d.date.getDate()+'</span>';}).join('');
+}
+function renderSummary(days){
+  var el=document.getElementById('wsum');if(!el)return;
+  var active=days.filter(function(d){return d.entries.length>0;});
+  var n=Math.max(1,active.length);
+  var tw=active.reduce(function(a,d){var t=d.entries.reduce(function(b,e){return{cal:b.cal+e.cal,p:b.p+e.p};},{cal:0,p:0});return{cal:a.cal+t.cal,p:a.p+t.p};},{cal:0,p:0});
+  var streak=0;for(var i=0;i<days.length;i++){if(days[i].entries.length)streak++;else break;}
+  el.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+    '<div style="background:var(--g50);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--g600)">'+Math.round(tw.cal/n)+'</div><div style="font-size:11px;font-weight:700;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:2px">Ккал/день</div></div>'+
+    '<div style="background:var(--b50);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--b600)">'+Math.round(tw.p/n)+'г</div><div style="font-size:11px;font-weight:700;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:2px">Белки/день</div></div>'+
+    '<div style="background:var(--a50);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--a600)">'+active.length+'/7</div><div style="font-size:11px;font-weight:700;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:2px">Активных дней</div></div>'+
+    '<div style="background:var(--pur50);border-radius:10px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--pur600)">'+streak+'🔥</div><div style="font-size:11px;font-weight:700;color:var(--tg-theme-hint-color,#5c7a3a);margin-top:2px">Дней подряд</div></div>'+
+    '</div>';
+}
+
+// ══════════════════════════════════════════════════
+// GOALS
+// ══════════════════════════════════════════════════
+function saveGoals(){
+  goals.cal=parseInt(document.getElementById('s-cal').value)||2000;
+  goals.p=parseInt(document.getElementById('s-prot').value)||150;
+  goals.c=parseInt(document.getElementById('s-carb').value)||250;
+  goals.f=parseInt(document.getElementById('s-fat').value)||65;
+  persist();updateDash();renderHistory();
+  var btn=document.getElementById('goals-btn');
+  btn.textContent='✓ Сохранено!';
+  setTimeout(function(){btn.textContent='Сохранить цели';},1800);
+  haptic('medium');
+}
+function setPreset(cal,p,c,f){
+  document.getElementById('s-cal').value=cal;
+  document.getElementById('s-prot').value=p;
+  document.getElementById('s-carb').value=c;
+  document.getElementById('s-fat').value=f;
+  saveGoals();showToast('✓ Пресет применён');
+}
+
+// ══════════════════════════════════════════════════
+// AI MENU (60 days)
+// ══════════════════════════════════════════════════
+var AI_MENU=[
+  [{emoji:'🍳',name:'Омлет с помидорами',cal:210,p:16,c:5,f:14,tip:'Белковый завтрак'},{emoji:'🥗',name:'Греческий салат с курицей',cal:320,p:30,c:10,f:16,tip:'Много белка'},{emoji:'🍲',name:'Борщ со сметаной',cal:180,p:8,c:22,f:6,tip:'Согревающий'},{emoji:'🧀',name:'Творог с мёдом',cal:190,p:16,c:18,f:8,tip:'Казеин'},{emoji:'🍌',name:'Банан с ореховой пастой',cal:220,p:7,c:32,f:9,tip:'Перекус'}],
+  [{emoji:'🥣',name:'Овсянка с бананом',cal:320,p:9,c:58,f:6,tip:'Заряд энергии'},{emoji:'🐟',name:'Лосось запечённый',cal:280,p:34,c:0,f:16,tip:'Омега-3'},{emoji:'🥦',name:'Курица с брокколи',cal:260,p:38,c:8,f:6,tip:'Максимум белка'},{emoji:'🫙',name:'Йогурт с ягодами',cal:140,p:12,c:14,f:3,tip:'Пробиотики'},{emoji:'🍎',name:'Яблоко с миндалём',cal:190,p:5,c:26,f:10,tip:'Клетчатка'}],
+  [{emoji:'🥚',name:'Яичница с авокадо',cal:380,p:18,c:28,f:22,tip:'Полезные жиры'},{emoji:'🍜',name:'Куриный суп',cal:220,p:22,c:20,f:6,tip:'Лёгкий'},{emoji:'🫘',name:'Чечевица',cal:280,p:16,c:42,f:4,tip:'Клетчатка'},{emoji:'🥜',name:'Миндаль и яблоко',cal:200,p:5,c:22,f:12,tip:'Снэк'},{emoji:'🥛',name:'Кефир с бананом',cal:180,p:8,c:28,f:3,tip:'Пробиотики'}],
+  [{emoji:'🌾',name:'Пшённая каша с тыквой',cal:280,p:7,c:52,f:5,tip:'Бета-каротин'},{emoji:'🥙',name:'Куриная шаурма',cal:420,p:34,c:38,f:14,tip:'Сбалансированно'},{emoji:'🐟',name:'Тунец с зеленью',cal:160,p:28,c:4,f:3,tip:'Диетический'},{emoji:'🍊',name:'Апельсин с орехами',cal:230,p:5,c:24,f:14,tip:'Витамин C'},{emoji:'🫙',name:'Чиа-йогурт',cal:160,p:10,c:16,f:5,tip:'Омега-3'}],
+  [{emoji:'🥞',name:'Сырники со сметаной',cal:360,p:20,c:36,f:14,tip:'Кальций'},{emoji:'🥗',name:'Салат нисуаз',cal:300,p:26,c:14,f:16,tip:'Полноценный'},{emoji:'🍠',name:'Батат с курицей',cal:340,p:36,c:32,f:4,tip:'Медленные углеводы'},{emoji:'🫐',name:'Черничный протеин-смузи',cal:180,p:14,c:22,f:2,tip:'Антиоксиданты'},{emoji:'🧀',name:'Рикотта с томатами',cal:170,p:10,c:6,f:12,tip:'Итальянский'}],
+  [{emoji:'🥑',name:'Тост авокадо-яйцо',cal:340,p:16,c:26,f:20,tip:'Питательный'},{emoji:'🥩',name:'Гречка с котлетой',cal:440,p:30,c:48,f:14,tip:'Классика'},{emoji:'🥦',name:'Крем-суп из брокколи',cal:160,p:8,c:18,f:6,tip:'Витамин C'},{emoji:'🍋',name:'Детокс-смузи',cal:90,p:2,c:20,f:1,tip:'Витамин C'},{emoji:'🥜',name:'Кешью и виноград',cal:210,p:5,c:24,f:12,tip:'Снэк'}],
+  [{emoji:'🌾',name:'Гранола с кокосом',cal:380,p:8,c:54,f:16,tip:'Тропический'},{emoji:'🍗',name:'Курица в запеканке',cal:320,p:38,c:14,f:12,tip:'Питательный'},{emoji:'🥗',name:'Цезарь с курицей',cal:360,p:32,c:16,f:20,tip:'Классика'},{emoji:'🍓',name:'Клубника с творогом',cal:130,p:10,c:14,f:2,tip:'Лёгкий'},{emoji:'🧀',name:'Моцарелла-капрезе',cal:200,p:14,c:4,f:14,tip:'Итальянский'}],
+];
+
+var AI_BY_GOAL={
+  weightloss:[
+    {emoji:'🥗',name:'Детокс-салат',cal:80,p:3,c:10,f:2,tip:'Минимум калорий'},
+    {emoji:'🍗',name:'Курица на пару',cal:165,p:31,c:0,f:3,tip:'Чистый белок'},
+    {emoji:'🥦',name:'Овощной смузи',cal:70,p:2,c:14,f:1,tip:'Детокс'},
+    {emoji:'🥚',name:'Варёные яйца',cal:140,p:12,c:1,f:10,tip:'Насыщает'}],
+  muscle:[
+    {emoji:'🥩',name:'Стейк с гречкой',cal:520,p:48,c:42,f:16,tip:'Максимум белка'},
+    {emoji:'🍗',name:'Куриные бёдра с рисом',cal:480,p:40,c:44,f:14,tip:'Для роста'},
+    {emoji:'🧀',name:'Творог с гречкой',cal:380,p:28,c:52,f:6,tip:'Казеин на ночь'},
+    {emoji:'🥚',name:'Омлет из 4 яиц',cal:380,p:28,c:4,f:28,tip:'Белковый'}],
+  maintenance:[
+    {emoji:'🥗',name:'Средиземноморская тарелка',cal:380,p:18,c:36,f:18,tip:'Сбалансировано'},
+    {emoji:'🍚',name:'Рис с лососем',cal:420,p:30,c:42,f:14,tip:'Идеальный баланс'}],
+};
+
+function generateAI(){
+  if(!isPro)return;
+  var el=document.getElementById('ai-list');
+  el.innerHTML='<div style="padding:12px;background:rgba(139,92,246,.08);border-radius:10px;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--pur600)"><span class="spinner"></span>Подбираем меню...</div>';
+  setTimeout(function(){
+    var t=totals(),rem=Math.max(0,goals.cal-t.cal);
+    var today=new Date().getDate();
+    var dayIdx=(today-1)%AI_MENU.length;
+    var dayMeals=AI_MENU[dayIdx];
+    var gt=goals.cal<=1800?'weightloss':goals.cal>=2400?'muscle':'maintenance';
+    var bonus=(AI_BY_GOAL[gt]||[]).filter(function(m){return m.cal<=rem+80;});
+    var suitable=dayMeals.filter(function(m){return m.cal<=rem+80;});
+    if(suitable.length<2)suitable=dayMeals.slice(0,3);
+    var bi=(today*3)%Math.max(1,bonus.length);
+    var result=suitable.concat(bonus.slice(bi,bi+2));
+    var seen={};
+    result=result.filter(function(m){if(seen[m.name])return false;seen[m.name]=true;return true;}).slice(0,5);
+    var gtL={weightloss:'Похудение',muscle:'Набор массы',maintenance:'Поддержание'};
+    var header='<div style="display:flex;justify-content:space-between;padding:8px 12px;background:rgba(139,92,246,.08);border-radius:8px;margin-bottom:10px;font-size:11px;font-weight:700">'+
+      '<span style="color:var(--pur600)">День '+(dayIdx+1)+'/'+AI_MENU.length+'</span>'+
+      '<span style="color:var(--g400)">'+gtL[gt]+'</span>'+
+      '<span style="color:var(--tg-theme-hint-color,#aaa)"><b>'+Math.round(rem)+'</b>ккал</span></div>';
+    el.innerHTML=header+result.map(function(m){
+      var data=JSON.stringify({emoji:m.emoji,name:m.name,cal:m.cal,p:m.p,c:m.c,f:m.f,chol:0,vit:'',fruit:false}).replace(/"/g,'&quot;');
+      return '<div class="ai-sug"><span style="font-size:22px;flex-shrink:0">'+m.emoji+'</span>'+
+        '<div class="ai-sug-info"><div class="ai-sug-nm">'+m.name+'</div>'+
+        '<div class="ai-sug-sb">'+m.cal+'ккал · Б:'+m.p+'г У:'+m.c+'г Ж:'+m.f+'г</div>'+
+        '<div class="ai-sug-tip">'+m.tip+'</div></div>'+
+        '<button class="ai-add" onclick="addFood(this)" data-food="'+data+'">+</button></div>';
+    }).join('');
+  },900);
+}
+
+// ══════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════
+function switchTab(tab){
+  ['dashboard','add','history','goals','plan'].forEach(function(t){
+    document.getElementById('tab-'+t).className='tab'+(t===tab?' active':'');
+    var nb=document.getElementById('nav-'+t);if(nb)nb.className='nbtn'+(t===tab?' active':'');
+  });
+  // TG back button
+  if (tg && tg.BackButton) {
+    if (tab !== 'dashboard') tg.BackButton.show();
+    else tg.BackButton.hide();
+  }
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════
+function openPaywall(){ switchTab('plan'); }
+function setText(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+function setWidth(id,pct){var el=document.getElementById(id);if(el)el.style.width=pct+'%';}
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2200);
+}
+function haptic(type){
+  if(tg&&tg.HapticFeedback){
+    try{ tg.HapticFeedback.impactOccurred(type); }catch(e){}
+  }
+}
+
+// ══════════════════════════════════════════════════
+// BACK BUTTON (TG)
+// ══════════════════════════════════════════════════
+if (tg && tg.BackButton) {
+  tg.BackButton.onClick(function() { switchTab('dashboard'); });
+}
+
+// ══════════════════════════════════════════════════
+// LAUNCH
+// ══════════════════════════════════════════════════
+initTG();
+load();
+</script>
+</body>
+</html>
